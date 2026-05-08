@@ -1,6 +1,7 @@
 package gm.zona_fit.controlador;
 
 import gm.zona_fit.modelo.Cliente;
+import gm.zona_fit.modelo.TipoMembresia;
 import gm.zona_fit.servicio.IClienteServicio;
 import jakarta.annotation.PostConstruct;
 import jakarta.faces.application.FacesMessage;
@@ -12,6 +13,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
+
+import java.util.ArrayList;
 import java.util.List;
 
 @Component
@@ -27,10 +30,12 @@ public class IndexControlador {
     @PostConstruct
     public void init(){
         cargarDatos();
+        this.clienteSeleccionado = new Cliente();
     }
 
     public void cargarDatos(){
         this.clientes = this.clienteServicio.ListarClientes();
+        this.clientesFiltrados = new ArrayList<>(this.clientes);
         this.clientes.forEach(cliente -> logger.info(cliente.toString()));
     }
 
@@ -70,4 +75,20 @@ public class IndexControlador {
         FacesContext.getCurrentInstance().addMessage(null, new FacesMessage("Cliente Eliminado"));
         PrimeFaces.current().ajax().update("forma-clientes:mensajes","forma-clientes:clientes-tabla");
     }
+    // 1. La lista de opciones para el formulario
+    public TipoMembresia[] getTipoMembresia(){
+        return TipoMembresia.values();
+    }
+    // 2. La lista filtrada para el DataTable
+    private List<Cliente> clientesFiltrados;
+
+    public List<Cliente> getClientesFiltrados() {
+        return clientesFiltrados;
+    }
+
+    public void setClientesFiltrados(List<Cliente> clientesFiltrados) {
+        this.clientesFiltrados = clientesFiltrados;
+    }
+
+
 }
